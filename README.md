@@ -12,21 +12,22 @@ World Liner registers a waypoint provider through WorldFinder's public API. Sele
 - WorldFinder 0.2.x (API generation 2)
 - Client-side only; no server installation required
 
-## First milestone (0.1.0)
+## Current development milestone (0.1.0)
 
 - Adds a World Liner action to WorldFinder's location context menu.
 - Tracks the selected structure coordinates.
-- Emits a luminous particle guide toward the destination.
-- Marks the destination with a small particle cluster.
+- Draws a continuous, pulsing navigation beam using Minecraft 1.21.11's native gizmo pipeline.
+- Uses a wide translucent halo and a narrow bright core for visibility.
+- Marks the destination with a bright point marker.
 - Clears navigation automatically when the player reaches the destination.
 - Press H to cancel navigation manually.
 - Selecting another destination replaces the current route.
 
-The initial guide uses Minecraft's particle engine. A continuous buffered beam renderer and configurable visual settings are planned for a later milestone.
+The beam is refreshed from the player's live position each client tick, uses a short gizmo lifespan to avoid stale trails, and is hidden when the player changes dimensions. Visual settings and additional route indicators remain in development.
 
 ## Build
 
-Use JDK 21 and Gradle:
+Builds are intentionally manual while the rendering implementation is under active development. Use JDK 21 and Gradle only when the source is ready for validation:
 
     gradle build
 
