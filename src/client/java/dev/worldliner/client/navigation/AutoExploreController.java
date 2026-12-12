@@ -4,6 +4,7 @@ import fr.asashiin.worldfinder.api.world.WorldDimension;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import net.minecraft.util.WorldSavePath;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -197,6 +198,11 @@ public final class AutoExploreController {
         if (client.getCurrentServerEntry() != null) {
             return "server:" + client.getCurrentServerEntry().address;
         }
-        return "singleplayer-seed:" + (client.world == null ? "unknown" : client.world.getSeed());
+        if (client.getServer() != null) {
+            return "singleplayer-save:" + client.getServer().getSavePath(WorldSavePath.ROOT)
+                    .toAbsolutePath().normalize();
+        }
+        return "singleplayer-world:" + (client.world == null
+                ? "unknown" : client.world.getRegistryKey().getValue());
     }
 }
