@@ -7,10 +7,7 @@ import net.minecraft.world.World;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Owns the active destination and first-pass guide effect.
- * The first milestone uses Minecraft's particle engine to avoid renderer injections.
- */
+/** Owns the active destination and arrival/cancellation lifecycle. */
 public final class NavigationController {
     private static final AtomicReference<NavigationTarget> TARGET = new AtomicReference<>();
     private static final double ARRIVAL_DISTANCE = 8.0;
@@ -55,8 +52,6 @@ public final class NavigationController {
             }
             return;
         }
-
-
     }
 
     public static boolean isSameDimension(net.minecraft.registry.RegistryKey<World> current, WorldDimension target) {
