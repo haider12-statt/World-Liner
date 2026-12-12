@@ -15,6 +15,7 @@ public final class NavigationController {
     private NavigationController() {}
 
     public static void setTarget(String name, WorldDimension dimension, int x, int y, int z, int color) {
+        EndShipElytraLocator.reset();
         TARGET.set(new NavigationTarget(name, dimension, x, y, z, color));
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player != null) {
@@ -24,6 +25,7 @@ public final class NavigationController {
     }
 
     public static void clear() {
+        EndShipElytraLocator.reset();
         if (TARGET.getAndSet(null) != null) {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player != null) client.player.sendMessage(
@@ -34,8 +36,10 @@ public final class NavigationController {
     public static NavigationTarget getTarget() { return TARGET.get(); }
 
     public static void tick(MinecraftClient client) {
-        NavigationTarget target = TARGET.get();
-        if (target == null || client.player == null || client.world == null) return;
+        NavigationTarget original = TARGET.get();
+        if (original == null || client.player == null || client.world == null) return;
+
+        NavigationTarget target = EndShipElytraLocator.resolve(client, original);
         NavigationHud.tick(client, target);
         if (!isSameDimension(client.world.getRegistryKey(), target.dimension())) return;
 
@@ -48,10 +52,10 @@ public final class NavigationController {
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
         if (distance <= ARRIVAL_DISTANCE) {
-            if (TARGET.compareAndSet(target, null)) {
+            if (TARGET.compareAndSet(original, null)) {
+                EndShipElytraLocator.reset();
                 client.player.sendMessage(Text.literal("§bWorld Liner §7» §aDestination reached!"), true);
             }
-            return;
         }
     }
 
