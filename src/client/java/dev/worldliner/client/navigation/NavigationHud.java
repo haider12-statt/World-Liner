@@ -10,12 +10,14 @@ public final class NavigationHud {
     private static final int UPDATE_INTERVAL_TICKS = 5;
     private static final double MOVEMENT_THRESHOLD = 0.035;
     private static int ticks;
+    private static boolean dimensionWarningShown;
 
     private NavigationHud() {}
 
     public static void tick(MinecraftClient client, NavigationTarget target) {
         if (client.player == null || target == null) {
             ticks = 0;
+            dimensionWarningShown = false;
             return;
         }
         if (++ticks < UPDATE_INTERVAL_TICKS) return;
@@ -23,9 +25,13 @@ public final class NavigationHud {
 
         if (client.world == null
                 || !NavigationController.isSameDimension(client.world.getRegistryKey(), target.dimension())) {
-            client.player.sendMessage(Text.literal("§bWorld Liner §7» §cDestination is in another dimension"), true);
+            if (!dimensionWarningShown) {
+                client.player.sendMessage(Text.literal("§bWorld Liner §7» §cDestination is in another dimension"), true);
+                dimensionWarningShown = true;
+            }
             return;
         }
+        dimensionWarningShown = false;
 
         Vec3d player = client.player.getPos();
         double dx = target.x() + 0.5 - player.x;
