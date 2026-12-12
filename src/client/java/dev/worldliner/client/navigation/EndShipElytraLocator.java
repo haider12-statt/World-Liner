@@ -110,7 +110,7 @@ public final class EndShipElytraLocator {
             if (!elytraNotified) {
                 elytraNotified = true;
                 SystemToast.show(client.getToastManager(), SystemToast.Type.PERIODIC_NOTIFICATION,
-                        Text.literal("I Got Another Eyltra!!"),
+                        Text.literal("I Got Another Elytra!!"),
                         Text.literal("World Liner found an Elytra in this End City."));
                 client.player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
             }
