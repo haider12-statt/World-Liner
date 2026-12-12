@@ -16,10 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 
-/**
- * Auto Explore operates on End City waypoints explicitly selected from WorldFinder.
- * The public WorldFinder 0.2 waypoint API exposes selections, not its complete marker list.
- */
+/** Auto Explore collects End City markers discovered by WorldFinder scans. */
 public final class AutoExploreController {
     private static final Map<String, NavigationTarget> CITIES = new LinkedHashMap<>();
     private static final Map<String, Boolean> VISITED = new LinkedHashMap<>();
@@ -34,11 +31,27 @@ public final class AutoExploreController {
     public static void rememberCity(MinecraftClient client, NavigationTarget city) {
         if (city == null || city.dimension() != WorldDimension.END
                 || !city.name().toLowerCase(java.util.Locale.ROOT).contains("city")) return;
+        rememberDiscoveredCity(client, city.name(), city.x(), city.y(), city.z(), city.color());
+    }
+
+    /**
+     * Receives a confirmed End City marker from WorldFinder's completed scan snapshot.
+     * Markers without a vertical sample use a conservative End-city search height.
+     */
+    public static void rememberDiscoveredCity(MinecraftClient client, String name,
+                                               int x, int y, int z, int color) {
+        if (client == null || client.player == null || client.world == null
+                || !client.world.getRegistryKey().equals(World.END)) return;
+        if (name == null || !name.toLowerCase(java.util.Locale.ROOT).contains("city")) return;
         ensureLoaded(client);
+        NavigationTarget city = new NavigationTarget(name, WorldDimension.END, x,
+                y == Integer.MIN_VALUE ? 80 : y, z, color);
         String key = key(city);
-        CITIES.putIfAbsent(key, city);
-        VISITED.putIfAbsent(key, false);
-        save();
+        if (!CITIES.containsKey(key)) {
+            CITIES.put(key, city);
+            VISITED.put(key, false);
+            save();
+        }
     }
 
     public static void start(MinecraftClient client) {
@@ -91,7 +104,7 @@ public final class AutoExploreController {
             active = false;
             NavigationController.clear();
             client.player.sendMessage(Text.literal(
-                    "§bWorld Liner §7» §eNo unvisited saved End Cities remain. Select more End City markers in WorldFinder, then run /worldliner auto start."), false);
+                    "§bWorld Liner §7» §eNo unvisited saved End Cities remain. Wait for WorldFinder to discover more End Cities, then run /worldliner auto start."), false);
             return;
         }
         NavigationController.setTarget(next.name(), next.dimension(),
@@ -110,7 +123,7 @@ public final class AutoExploreController {
     }
 
     private static String key(NavigationTarget city) {
-        return city.x() + ":" + city.y() + ":" + city.z();
+        return city.x() + ":" + city.z();
     }
 
     private static void ensureLoaded(MinecraftClient client) {
