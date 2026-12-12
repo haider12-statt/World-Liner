@@ -8,6 +8,7 @@ import net.minecraft.util.math.Vec3d;
 /** Compact action-bar guidance, designed to remain usable on touch devices. */
 public final class NavigationHud {
     private static final int UPDATE_INTERVAL_TICKS = 5;
+    private static final double MOVEMENT_THRESHOLD = 0.035;
     private static int ticks;
 
     private NavigationHud() {}
@@ -38,9 +39,20 @@ public final class NavigationHud {
         String arrow = directionArrow(relative);
         String distanceText = formatDistance(distance);
         String altitude = (dy >= 0 ? "§a↑" : "§c↓") + Math.round(Math.abs(dy)) + "m";
+        String movement = movementStatus(client, dx, dy, dz, distance);
 
         client.player.sendMessage(Text.literal("§bWorld Liner §8| " + arrow + " §f" + distanceText
-                + " §8| " + altitude + " §8| §7" + target.name()), true);
+                + " §8| " + altitude + " §8| " + movement + " §8| §7" + target.name()), true);
+    }
+
+    /** Positive velocity toward the target means the player is closing the gap. */
+    private static String movementStatus(MinecraftClient client, double dx, double dy, double dz, double distance) {
+        if (distance < 0.001) return "§aARRIVED";
+        Vec3d direction = new Vec3d(dx, dy, dz).normalize();
+        double closingSpeed = client.player.getVelocity().dotProduct(direction);
+        if (closingSpeed > MOVEMENT_THRESHOLD) return "§aCLOSING";
+        if (closingSpeed < -MOVEMENT_THRESHOLD) return "§cRECEDING";
+        return "§7STEADY";
     }
 
     private static String directionArrow(double relative) {
