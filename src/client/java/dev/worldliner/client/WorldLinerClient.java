@@ -27,7 +27,6 @@ public final class WorldLinerClient implements ClientModInitializer {
             throw new IllegalStateException("World Liner requires WorldFinder API generation 2 or newer.");
         }
         waypointRegistration = WorldFinderWaypoints.registerOwned(new WorldLinerWaypointProvider());
-        NavigationBeamRenderer.register();
         cancelNavigationKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.world_liner.cancel_navigation",
                 InputUtil.Type.KEYSYM,
@@ -37,6 +36,7 @@ public final class WorldLinerClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (cancelNavigationKey.wasPressed()) NavigationController.clear();
             NavigationController.tick(client);
+            NavigationBeamRenderer.tick(client);
         });
         LOGGER.info("World Liner 0.1.0 initialized; WorldFinder waypoint provider registered.");
     }
