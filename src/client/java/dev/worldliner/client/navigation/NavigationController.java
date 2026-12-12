@@ -40,6 +40,10 @@ public final class NavigationController {
         if (original == null || client.player == null || client.world == null) return;
 
         NavigationTarget target = EndShipElytraLocator.resolve(client, original);
+        if (AutoExploreController.isActive() && EndShipElytraLocator.isMissingConfirmed()) {
+            AutoExploreController.onCityMissing(client, original);
+            return;
+        }
         NavigationHud.tick(client, target);
         if (!isSameDimension(client.world.getRegistryKey(), target.dimension())) return;
 
@@ -58,6 +62,10 @@ public final class NavigationController {
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
         if (distance <= ARRIVAL_DISTANCE) {
+            if (AutoExploreController.isActive() && EndShipElytraLocator.isElytraTarget(target)) {
+                AutoExploreController.onElytraReached(client, original);
+                return;
+            }
             if (TARGET.compareAndSet(original, null)) {
                 EndShipElytraLocator.reset();
                 client.player.sendMessage(Text.literal("§bWorld Liner §7» §aElytra destination reached!"), true);
