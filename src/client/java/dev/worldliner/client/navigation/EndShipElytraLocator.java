@@ -44,6 +44,8 @@ public final class EndShipElytraLocator {
         missingReported = false;
     }
 
+    public static boolean isMissingConfirmed() { return missingReported; }
+
     public static boolean isElytraTarget(NavigationTarget target) {
         return target != null && "Elytra Item Frame".equals(target.name());
     }
