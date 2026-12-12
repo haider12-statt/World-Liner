@@ -166,8 +166,9 @@ public final class AutoExploreController {
     }
 
     private static Path file() {
+        String worldSuffix = loadedWorld == null ? "unbound" : Integer.toHexString(loadedWorld.hashCode());
         return FabricLoader.getInstance().getConfigDir().resolve("world-liner")
-                .resolve("auto-explore.properties");
+                .resolve("auto-explore-" + worldSuffix + ".properties");
     }
 
     private static String worldKey(MinecraftClient client) {
