@@ -89,6 +89,7 @@ public final class AutoExploreController {
 
         if (next == null) {
             active = false;
+            NavigationController.clear();
             client.player.sendMessage(Text.literal(
                     "§bWorld Liner §7» §eNo unvisited saved End Cities remain. Select more End City markers in WorldFinder, then run /worldliner auto start."), false);
             return;
