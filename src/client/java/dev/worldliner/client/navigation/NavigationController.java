@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Owns the active destination and arrival/cancellation lifecycle. */
 public final class NavigationController {
     private static final AtomicReference<NavigationTarget> TARGET = new AtomicReference<>();
-    private static final double ARRIVAL_DISTANCE = 8.0;
+    private static final double ARRIVAL_DISTANCE = 5.0;
 
     private NavigationController() {}
 
