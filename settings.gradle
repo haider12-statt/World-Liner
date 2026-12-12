@@ -5,12 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
-        maven { name = 'WorldFinder'; url = 'https://azashiin.github.io/WorldFinder/'; content { includeGroup 'fr.asashiin.worldfinder' } }
-        mavenCentral()
-    }
-}
 rootProject.name = 'World-Liner'
