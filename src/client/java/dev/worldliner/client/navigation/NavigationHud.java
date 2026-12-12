@@ -33,7 +33,7 @@ public final class NavigationHud {
         }
         dimensionWarningShown = false;
 
-        Vec3d player = client.player.getPos();
+        Vec3d player = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
         double dx = target.x() + 0.5 - player.x;
         double dy = target.y() + 0.5 - (player.y + client.player.getHeight() * 0.5);
         double dz = target.z() + 0.5 - player.z;
