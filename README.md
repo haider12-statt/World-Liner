@@ -20,7 +20,7 @@ World Liner registers a waypoint provider through WorldFinder's public API. Sele
 - Uses a wide translucent halo and a narrow bright core for visibility.
 - Marks the destination with a bright point marker.
 - Clears navigation automatically when the player reaches the destination.
-- Press H to cancel navigation manually.
+- Press H or run `/worldliner cancel` to cancel navigation manually (the chat command is touch-friendly for mobile launchers).
 - Selecting another destination replaces the current route.
 
 The beam is refreshed from the player's live position each client tick, uses a short gizmo lifespan to avoid stale trails, and is hidden when the player changes dimensions. Visual settings and additional route indicators remain in development.
