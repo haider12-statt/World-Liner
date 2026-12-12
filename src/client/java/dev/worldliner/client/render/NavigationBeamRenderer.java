@@ -28,7 +28,7 @@ public final class NavigationBeamRenderer {
             GizmoDrawing.line(start, end, glow, 7.0f + pulse * 1.2f)
                     .ignoreOcclusion().withLifespan(100);
             GizmoDrawing.line(start, end, core, 2.2f + pulse * 0.45f)
-                    .ignoreOcclusion().withLifespan(2);
+                    .ignoreOcclusion().withLifespan(100);
             GizmoDrawing.point(end, argb(1.0f, rgb), 8.0f + pulse * 2.0f)
                     .ignoreOcclusion().withLifespan(2);
         }
