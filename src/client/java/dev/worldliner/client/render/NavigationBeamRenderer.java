@@ -26,17 +26,17 @@ public final class NavigationBeamRenderer {
         float pulse = (float) ((Math.sin(client.world.getTime() * 0.18) + 1.0) * 0.5);
         int rgb = target.color() & 0x00FFFFFF;
 
-        // One opaque stroke only. A 50 ms lifetime matches the 20 TPS client tick,
-        // preventing old segments from stacking up behind the moving player.
+        // Gizmo lifespan is measured in game ticks, not milliseconds.
+        // One tick keeps only the current player-to-target segment alive.
         try (var ignored = client.newGizmoScope()) {
             GizmoDrawing.line(start, end, argb(0.96f, rgb), 3.0f + pulse * 0.25f)
-                    .ignoreOcclusion().withLifespan(50);
+                    .ignoreOcclusion().withLifespan(1);
             GizmoDrawing.point(end, argb(1.0f, rgb), 6.0f + pulse)
-                    .ignoreOcclusion().withLifespan(50);
+                    .ignoreOcclusion().withLifespan(1);
             GizmoDrawing.blockLabel(target.name(),
                             new BlockPos(target.x(), target.y(), target.z()),
                             2, argb(1.0f, rgb), 1.0f)
-                    .ignoreOcclusion().withLifespan(50);
+                    .ignoreOcclusion().withLifespan(1);
         }
     }
 
