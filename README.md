@@ -19,7 +19,7 @@ World Liner registers a waypoint provider through WorldFinder's public API. Sele
 - Draws a continuous, pulsing navigation beam using Minecraft 1.21.11's native gizmo pipeline.
 - Uses a wide translucent halo and a narrow bright core for visibility.
 - Marks the destination with a bright point marker and a floating structure-name label.
-- Shows a touch-friendly action-bar compass arrow, remaining distance, and vertical difference, refreshed four times per second.
+- Shows a touch-friendly action-bar compass arrow, remaining distance, vertical difference, and live CLOSING / RECEDING / STEADY movement feedback, refreshed four times per second.
 - Clears navigation automatically when the player reaches the destination.
 - Press H or run `/worldliner cancel` to cancel navigation manually (the chat command is touch-friendly for mobile launchers).
 - Selecting another destination replaces the current route.
