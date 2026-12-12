@@ -30,7 +30,7 @@ public final class NavigationBeamRenderer {
         }
 
         NavigationTarget target = EndShipElytraLocator.resolve(client, original);
-        Vec3d playerPos = client.player.getPos();
+        Vec3d playerPos = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
         Vec3d targetPos = new Vec3d(target.x() + 0.5, target.y() + 0.5, target.z() + 0.5);
         Vec3d delta = targetPos.subtract(playerPos);
         if (delta.length() <= HIDE_DISTANCE) return;
