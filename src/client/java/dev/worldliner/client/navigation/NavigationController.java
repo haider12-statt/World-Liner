@@ -25,6 +25,9 @@ public final class NavigationController {
     }
 
     public static void clear() {
+        if (AutoExploreController.isActive()) {
+            AutoExploreController.stop(MinecraftClient.getInstance());
+        }
         EndShipElytraLocator.reset();
         if (TARGET.getAndSet(null) != null) {
             MinecraftClient client = MinecraftClient.getInstance();
