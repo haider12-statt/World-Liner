@@ -59,7 +59,10 @@ public final class AutoExploreController {
                 changed = true;
             }
         }
-        if (changed) save();
+        if (changed) {
+            save();
+            if (active && NavigationController.getTarget() == null) chooseNext(client, null);
+        }
     }
 
     public static void start(MinecraftClient client) {
@@ -109,10 +112,9 @@ public final class AutoExploreController {
                 .orElse(null);
 
         if (next == null) {
-            active = false;
-            NavigationController.clear();
+            NavigationController.clearForAutoExplore();
             client.player.sendMessage(Text.literal(
-                    "§bWorld Liner §7» §eNo unvisited saved End Cities remain. Wait for WorldFinder to discover more End Cities, then run /worldliner auto start."), false);
+                    "§bWorld Liner §7» §eNo unvisited End Cities yet. Auto Explore is waiting for WorldFinder to discover more."), false);
             return;
         }
         NavigationController.setTarget(next.name(), next.dimension(),
