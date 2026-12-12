@@ -17,21 +17,24 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Searches only full chunk columns that are currently loaded around the selected End City.
- * A missing Elytra notice is issued only after two consecutive scans see the same non-empty
- * loaded-chunk set and no Elytra frame in the search volume. Unloaded chunks are never treated
- * as searched or empty.
+ * Searches loaded chunk columns around the selected End City for an Elytra item frame.
+ * A city is only considered missing a ship after the player has explored close to it and
+ * the same sufficiently large loaded-chunk set has remained stable over several scans.
+ * Unloaded chunks are never treated as empty.
  */
 public final class EndShipElytraLocator {
     private static final double SEARCH_XZ = 160.0;
     private static final double SEARCH_Y = 96.0;
-    private static final double ARRIVAL_NOTICE_RADIUS = 100.0;
+    private static final double ARRIVAL_NOTICE_RADIUS = 48.0;
     private static final int SEARCH_INTERVAL_TICKS = 10;
+    private static final int REQUIRED_STABLE_SCANS = 6;
+    private static final int MIN_LOADED_CHUNKS = 25;
 
     private static NavigationTarget source;
     private static NavigationTarget resolved;
     private static int ticksUntilSearch;
     private static Set<Long> previousLoadedChunks = Set.of();
+    private static int stableScanCount;
     private static boolean missingReported;
 
     private EndShipElytraLocator() {}
@@ -41,6 +44,7 @@ public final class EndShipElytraLocator {
         resolved = null;
         ticksUntilSearch = 0;
         previousLoadedChunks = Set.of();
+        stableScanCount = 0;
         missingReported = false;
     }
 
@@ -62,6 +66,7 @@ public final class EndShipElytraLocator {
             resolved = null;
             ticksUntilSearch = 0;
             previousLoadedChunks = Set.of();
+            stableScanCount = 0;
             missingReported = false;
         }
 
@@ -93,6 +98,7 @@ public final class EndShipElytraLocator {
                 }
             }
             previousLoadedChunks = loadedChunks;
+            stableScanCount = 0;
             missingReported = false;
             return resolved;
         }
@@ -101,23 +107,24 @@ public final class EndShipElytraLocator {
         if (resolved != null) {
             resolved = null;
             previousLoadedChunks = Set.of();
+            stableScanCount = 0;
             missingReported = false;
         }
 
-        // Require the loaded-chunk set to remain identical across two scans. This avoids
-        // declaring a miss while the player is still loading new parts of the city.
-        boolean stableLoadedSet = !loadedChunks.isEmpty() && loadedChunks.equals(previousLoadedChunks);
+        boolean sameLoadedSet = !loadedChunks.isEmpty() && loadedChunks.equals(previousLoadedChunks);
+        stableScanCount = sameLoadedSet ? stableScanCount + 1 : 0;
         previousLoadedChunks = loadedChunks;
 
-        if (client.player != null && !missingReported && stableLoadedSet) {
+        if (client.player != null && !missingReported
+                && loadedChunks.size() >= MIN_LOADED_CHUNKS
+                && stableScanCount >= REQUIRED_STABLE_SCANS) {
             double dx = client.player.getX() - (target.x() + 0.5);
             double dz = client.player.getZ() - (target.z() + 0.5);
             if (dx * dx + dz * dz <= ARRIVAL_NOTICE_RADIUS * ARRIVAL_NOTICE_RADIUS) {
                 missingReported = true;
                 client.player.playSound(SoundEvents.ENTITY_VINDICATOR_AMBIENT, 1.0F, 0.8F);
                 client.player.sendMessage(net.minecraft.text.Text.literal(
-                        "§bWorld Liner §7» §cNo Elytra frame found in " + loadedChunks.size()
-                                + " currently loaded chunks. Keep exploring the city."), false);
+                        "§bWorld Liner §7» §cNo Elytra frame found after exploring this End City. Moving to the next candidate."), false);
             }
         }
         return target;
