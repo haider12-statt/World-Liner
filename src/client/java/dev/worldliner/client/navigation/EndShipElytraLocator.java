@@ -125,10 +125,10 @@ public final class EndShipElytraLocator {
 
     private static Set<Long> collectLoadedChunks(MinecraftClient client, Box area) {
         Set<Long> loaded = new HashSet<>();
-        int minChunkX = ChunkPos.getSectionCoord((int) Math.floor(area.minX));
-        int maxChunkX = ChunkPos.getSectionCoord((int) Math.floor(area.maxX));
-        int minChunkZ = ChunkPos.getSectionCoord((int) Math.floor(area.minZ));
-        int maxChunkZ = ChunkPos.getSectionCoord((int) Math.floor(area.maxZ));
+        int minChunkX = Math.floorDiv((int) Math.floor(area.minX), 16);
+        int maxChunkX = Math.floorDiv((int) Math.floor(area.maxX), 16);
+        int minChunkZ = Math.floorDiv((int) Math.floor(area.minZ), 16);
+        int maxChunkZ = Math.floorDiv((int) Math.floor(area.maxZ), 16);
 
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
