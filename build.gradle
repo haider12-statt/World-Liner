@@ -24,6 +24,7 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly "net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7"
     def worldfinderApiJar = providers.gradleProperty("worldfinder_api_jar")
             .orElse(layout.projectDirectory.file("libs/worldfinder-api-0.2.0.jar").asFile.absolutePath)
     modCompileOnly files(worldfinderApiJar.get())
