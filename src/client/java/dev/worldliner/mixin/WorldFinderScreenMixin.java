@@ -1,6 +1,8 @@
 package dev.worldliner.mixin;
 
 import dev.worldliner.client.navigation.AutoExploreController;
+import dev.worldliner.client.navigation.NavigationTarget;
+import fr.asashiin.worldfinder.api.world.WorldDimension;
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -34,6 +37,7 @@ public abstract class WorldFinderScreenMixin {
             Object dimension = invoke(scanKey, "dimension");
             if (!"END".equals(String.valueOf(dimension))) return;
 
+            List<NavigationTarget> discovered = new ArrayList<>();
             for (Object marker : markers) {
                 String structureId = String.valueOf(invoke(marker, "structureId"));
                 String label = String.valueOf(invoke(marker, "label"));
@@ -49,9 +53,10 @@ public abstract class WorldFinderScreenMixin {
 
                 String name = label == null || label.isBlank() || "null".equals(label)
                         ? "End City" : label;
-                AutoExploreController.rememberDiscoveredCity(
-                        client, name, x, y, z, END_CITY_COLOR);
+                discovered.add(new NavigationTarget(name, WorldDimension.END,
+                        x, y, z, END_CITY_COLOR));
             }
+            AutoExploreController.rememberDiscoveredCities(client, discovered);
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // WorldFinder internals are version-specific; a failed bridge must not break its map.
         }
