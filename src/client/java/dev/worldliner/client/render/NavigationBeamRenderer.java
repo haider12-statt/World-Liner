@@ -10,7 +10,7 @@ import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 /** Shows a high-contrast direction arrow above the player's head in third-person view. */
 public final class NavigationBeamRenderer {
-    private static final double CITY_HIDE_RADIUS_XZ = 100.0;
+    private static final double CITY_HIDE_RADIUS_XZ = 12.0;
     private static final double ELYTRA_HIDE_DISTANCE = 5.0;
     private static final double ARROW_LENGTH = 2.35;
     private static final double ARROW_HEAD_LENGTH = 0.78;
@@ -32,7 +32,7 @@ public final class NavigationBeamRenderer {
         double dz = target.z() + 0.5 - client.player.getZ();
         boolean headingToElytra = EndShipElytraLocator.isElytraTarget(target);
 
-        // Hide the city bearing on arrival, but keep the Elytra bearing until the frame is reached.
+        // Keep the overhead arrow visible almost all the way to the city or frame.
         if (headingToElytra) {
             double dy = target.y() + 0.5 - (client.player.getY() + client.player.getHeight() * 0.5);
             if (Math.sqrt(dx * dx + dy * dy + dz * dz) <= ELYTRA_HIDE_DISTANCE) return;
