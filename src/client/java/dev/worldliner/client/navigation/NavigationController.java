@@ -53,7 +53,6 @@ public final class NavigationController {
             AutoExploreController.onCityMissing(client, original);
             return;
         }
-        NavigationHud.tick(client, target);
         if (!isSameDimension(client.world.getRegistryKey(), target.dimension())) return;
 
         // Reaching the city is not completion: only reaching its discovered Elytra frame is.
