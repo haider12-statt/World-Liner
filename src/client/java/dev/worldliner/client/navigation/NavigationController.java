@@ -59,7 +59,7 @@ public final class NavigationController {
 
     }
 
-    private static boolean isSameDimension(net.minecraft.registry.RegistryKey<World> current, WorldDimension target) {
+    public static boolean isSameDimension(net.minecraft.registry.RegistryKey<World> current, WorldDimension target) {
         return switch (target) {
             case OVERWORLD -> current.equals(World.OVERWORLD);
             case NETHER -> current.equals(World.NETHER);
