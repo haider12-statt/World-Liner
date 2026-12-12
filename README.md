@@ -18,12 +18,13 @@ World Liner registers a waypoint provider through WorldFinder's public API. Sele
 - Tracks the selected structure coordinates.
 - Draws a continuous, pulsing navigation beam using Minecraft 1.21.11's native gizmo pipeline.
 - Uses a wide translucent halo and a narrow bright core for visibility.
-- Marks the destination with a bright point marker.
+- Marks the destination with a bright point marker and a floating structure-name label.
+- Shows a touch-friendly action-bar compass arrow, remaining distance, and vertical difference, refreshed four times per second.
 - Clears navigation automatically when the player reaches the destination.
 - Press H or run `/worldliner cancel` to cancel navigation manually (the chat command is touch-friendly for mobile launchers).
 - Selecting another destination replaces the current route.
 
-The beam is refreshed from the player's live position each client tick, uses a short gizmo lifespan to avoid stale trails, and is hidden when the player changes dimensions. Visual settings and additional route indicators remain in development.
+The beam is refreshed from the player's live position each client tick, uses a 100 ms gizmo lifespan to avoid stale trails, and is hidden when the player changes dimensions. The action-bar guide updates every five ticks. Visual settings and additional route indicators remain in development.
 
 ## Build
 
