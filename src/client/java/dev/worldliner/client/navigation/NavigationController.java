@@ -43,6 +43,12 @@ public final class NavigationController {
         NavigationHud.tick(client, target);
         if (!isSameDimension(client.world.getRegistryKey(), target.dimension())) return;
 
+        // Reaching the city is not completion: only reaching its discovered Elytra frame is.
+        if (original.name().toLowerCase(java.util.Locale.ROOT).contains("city")
+                && !EndShipElytraLocator.isElytraTarget(target)) {
+            return;
+        }
+
         double px = client.player.getX();
         double py = client.player.getY() + client.player.getHeight() * 0.5;
         double pz = client.player.getZ();
@@ -54,7 +60,7 @@ public final class NavigationController {
         if (distance <= ARRIVAL_DISTANCE) {
             if (TARGET.compareAndSet(original, null)) {
                 EndShipElytraLocator.reset();
-                client.player.sendMessage(Text.literal("§bWorld Liner §7» §aDestination reached!"), true);
+                client.player.sendMessage(Text.literal("§bWorld Liner §7» §aElytra destination reached!"), true);
             }
         }
     }
