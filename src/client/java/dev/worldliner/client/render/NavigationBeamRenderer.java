@@ -17,7 +17,7 @@ public final class NavigationBeamRenderer {
             return;
         }
 
-        Vec3d start = client.player.getPos().add(0.0, client.player.getHeight() * 0.5, 0.0);
+        Vec3d start = new Vec3d(client.player.getX(), client.player.getY() + client.player.getHeight() * 0.5, client.player.getZ());
         Vec3d end = new Vec3d(target.x() + 0.5, target.y() + 0.5, target.z() + 0.5);
         float pulse = (float) ((Math.sin(client.world.getTime() * 0.24) + 1.0) * 0.5);
         int rgb = target.color() & 0x00FFFFFF;
