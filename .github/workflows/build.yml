@@ -11,6 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the official WorldFinder API source
+        uses: actions/checkout@v4
+        with:
+          repository: Azashiin/WorldFinder
+          ref: db7264d1ce9da827201c2e7f903a91c8960181e2
+          path: worldfinder-source
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,8 +24,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - name: Build official WorldFinder API compile dependency
+        run: gradle -p worldfinder-source :api:jar --no-daemon
       - name: Build mod
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon -Pworldfinder_api_jar=worldfinder-source/api/build/libs/worldfinder-api-0.2.0.jar
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
