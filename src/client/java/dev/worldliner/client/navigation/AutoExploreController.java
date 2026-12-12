@@ -29,29 +29,36 @@ public final class AutoExploreController {
     public static boolean isActive() { return active; }
 
     public static void rememberCity(MinecraftClient client, NavigationTarget city) {
-        if (city == null || city.dimension() != WorldDimension.END
-                || !city.name().toLowerCase(java.util.Locale.ROOT).contains("city")) return;
-        rememberDiscoveredCity(client, city.name(), city.x(), city.y(), city.z(), city.color());
+        if (city == null) return;
+        rememberDiscoveredCities(client, java.util.List.of(city));
     }
 
     /**
-     * Receives a confirmed End City marker from WorldFinder's completed scan snapshot.
+     * Merges a completed WorldFinder scan batch and persists it once, not once per marker.
      * Markers without a vertical sample use a conservative End-city search height.
      */
-    public static void rememberDiscoveredCity(MinecraftClient client, String name,
-                                               int x, int y, int z, int color) {
+    public static void rememberDiscoveredCities(MinecraftClient client,
+                                                 java.util.List<NavigationTarget> discovered) {
         if (client == null || client.player == null || client.world == null
-                || !client.world.getRegistryKey().equals(World.END)) return;
-        if (name == null || !name.toLowerCase(java.util.Locale.ROOT).contains("city")) return;
+                || !client.world.getRegistryKey().equals(World.END)
+                || discovered == null || discovered.isEmpty()) return;
         ensureLoaded(client);
-        NavigationTarget city = new NavigationTarget(name, WorldDimension.END, x,
-                y == Integer.MIN_VALUE ? 80 : y, z, color);
-        String key = key(city);
-        if (!CITIES.containsKey(key)) {
-            CITIES.put(key, city);
-            VISITED.put(key, false);
-            save();
+        boolean changed = false;
+        for (NavigationTarget candidate : discovered) {
+            if (candidate == null || candidate.dimension() != WorldDimension.END
+                    || candidate.name() == null
+                    || !candidate.name().toLowerCase(java.util.Locale.ROOT).contains("city")) continue;
+            NavigationTarget city = new NavigationTarget(candidate.name(), WorldDimension.END,
+                    candidate.x(), candidate.y() == Integer.MIN_VALUE ? 80 : candidate.y(),
+                    candidate.z(), candidate.color());
+            String key = key(city);
+            if (!CITIES.containsKey(key)) {
+                CITIES.put(key, city);
+                VISITED.put(key, false);
+                changed = true;
+            }
         }
+        if (changed) save();
     }
 
     public static void start(MinecraftClient client) {
