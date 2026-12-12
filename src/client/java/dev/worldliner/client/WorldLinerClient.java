@@ -3,6 +3,7 @@ package dev.worldliner.client;
 import dev.worldliner.client.navigation.NavigationController;
 import dev.worldliner.client.command.WorldLinerCommands;
 import dev.worldliner.client.navigation.WorldLinerWaypointProvider;
+import dev.worldliner.client.render.NavigationBeamRenderer;
 import fr.asashiin.worldfinder.api.WorldFinderApi;
 import fr.asashiin.worldfinder.api.waypoint.WaypointRegistration;
 import fr.asashiin.worldfinder.api.waypoint.WorldFinderWaypoints;
@@ -37,6 +38,7 @@ public final class WorldLinerClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (cancelNavigationKey.wasPressed()) NavigationController.clear();
             NavigationController.tick(client);
+            NavigationBeamRenderer.tick(client);
         });
         LOGGER.info("World Liner 0.1.0 initialized; WorldFinder waypoint provider registered.");
     }
