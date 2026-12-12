@@ -36,6 +36,12 @@ public final class NavigationController {
         }
     }
 
+    /** Clears the current route without cancelling Auto Explore's waiting state. */
+    public static void clearForAutoExplore() {
+        EndShipElytraLocator.reset();
+        TARGET.set(null);
+    }
+
     public static NavigationTarget getTarget() { return TARGET.get(); }
 
     public static void tick(MinecraftClient client) {
