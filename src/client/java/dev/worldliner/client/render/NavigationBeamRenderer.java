@@ -8,12 +8,10 @@ import net.minecraft.client.option.Perspective;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
-/**
- * Shows a high-contrast direction arrow above the player's head in third-person view.
- * It is a bearing indicator, not a terrain-aware pathfinder.
- */
+/** Shows a high-contrast direction arrow above the player's head in third-person view. */
 public final class NavigationBeamRenderer {
-    private static final double HIDE_DISTANCE = 5.0;
+    private static final double CITY_HIDE_RADIUS_XZ = 100.0;
+    private static final double ELYTRA_HIDE_DISTANCE = 5.0;
     private static final double ARROW_LENGTH = 2.35;
     private static final double ARROW_HEAD_LENGTH = 0.78;
     private static final double ARROW_HALF_WIDTH = 0.72;
@@ -30,13 +28,19 @@ public final class NavigationBeamRenderer {
         }
 
         NavigationTarget target = EndShipElytraLocator.resolve(client, original);
-        Vec3d playerPos = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
-        Vec3d targetPos = new Vec3d(target.x() + 0.5, target.y() + 0.5, target.z() + 0.5);
-        Vec3d delta = targetPos.subtract(playerPos);
-        if (delta.length() <= HIDE_DISTANCE) return;
+        double dx = target.x() + 0.5 - client.player.getX();
+        double dz = target.z() + 0.5 - client.player.getZ();
+        boolean headingToElytra = EndShipElytraLocator.isElytraTarget(target);
 
-        // Keep the arrow level so its direction remains readable while gliding with Elytra.
-        Vec3d direction = new Vec3d(delta.x, 0.0, delta.z);
+        // Hide the city bearing on arrival, but keep the Elytra bearing until the frame is reached.
+        if (headingToElytra) {
+            double dy = target.y() + 0.5 - (client.player.getY() + client.player.getHeight() * 0.5);
+            if (Math.sqrt(dx * dx + dy * dy + dz * dz) <= ELYTRA_HIDE_DISTANCE) return;
+        } else if (Math.sqrt(dx * dx + dz * dz) <= CITY_HIDE_RADIUS_XZ) {
+            return;
+        }
+
+        Vec3d direction = new Vec3d(dx, 0.0, dz);
         if (direction.lengthSquared() < 0.0001) {
             Vec3d look = client.player.getRotationVec(1.0f);
             direction = new Vec3d(look.x, 0.0, look.z);
@@ -55,15 +59,12 @@ public final class NavigationBeamRenderer {
         Vec3d right = wingBase.subtract(side.multiply(ARROW_HALF_WIDTH));
 
         float pulse = (float) ((Math.sin(client.world.getTime() * 0.22) + 1.0) * 0.5);
-        int rgb = target.color() & 0x00FFFFFF;
-        int glowColor = argb(0.98f, rgb);
+        int glowColor = argb(0.98f, target.color() & 0x00FFFFFF);
 
         try (var ignored = client.newGizmoScope()) {
-            // Dark underlay keeps the arrow readable against sky, terrain, and Elytra effects.
             drawLine(back, tip, 0xF0000000, 9.0f);
             drawLine(left, tip, 0xF0000000, 9.0f);
             drawLine(right, tip, 0xF0000000, 9.0f);
-
             drawLine(back, tip, glowColor, 5.0f + pulse * 0.7f);
             drawLine(left, tip, glowColor, 5.0f + pulse * 0.7f);
             drawLine(right, tip, glowColor, 5.0f + pulse * 0.7f);
