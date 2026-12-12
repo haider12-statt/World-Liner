@@ -40,8 +40,10 @@ public final class NavigationHud {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         double distance = Math.sqrt(horizontal * horizontal + dy * dy);
 
+        // Minecraft yaw is negative when facing +X (east), while atan2(dx, dz)
+        // is positive for an eastward bearing. Add yaw so left/right stay correct.
         double bearing = Math.toDegrees(Math.atan2(dx, dz));
-        double relative = MathHelper.wrapDegrees(bearing - client.player.getYaw());
+        double relative = MathHelper.wrapDegrees(bearing + client.player.getYaw());
         String arrow = directionArrow(relative);
         String distanceText = formatDistance(distance);
         String altitude = (dy >= 0 ? "§a↑" : "§c↓") + Math.round(Math.abs(dy)) + "m";
