@@ -24,6 +24,9 @@ public final class WorldLinerWaypointProvider implements WaypointProvider {
     @Override
     public boolean createWaypoint(WaypointRequest request) {
         if (!canCreateWaypoint(request)) return false;
+        NavigationTarget selected = new NavigationTarget(request.name(), request.dimension(),
+                request.blockX(), request.blockY(), request.blockZ(), request.color());
+        AutoExploreController.rememberCity(MinecraftClient.getInstance(), selected);
         NavigationController.setTarget(request.name(), request.dimension(),
                 request.blockX(), request.blockY(), request.blockZ(), request.color());
         return true;
