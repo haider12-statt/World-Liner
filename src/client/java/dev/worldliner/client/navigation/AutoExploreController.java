@@ -4,7 +4,6 @@ import fr.asashiin.worldfinder.api.world.WorldDimension;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
-import net.minecraft.world.World;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -41,7 +40,6 @@ public final class AutoExploreController {
     public static void rememberDiscoveredCities(MinecraftClient client,
                                                  java.util.List<NavigationTarget> discovered) {
         if (client == null || client.player == null || client.world == null
-                || !client.world.getRegistryKey().equals(World.END)
                 || discovered == null || discovered.isEmpty()) return;
         ensureLoaded(client);
         boolean changed = false;
