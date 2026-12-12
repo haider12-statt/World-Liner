@@ -2,78 +2,47 @@ package dev.worldliner.client.render;
 
 import dev.worldliner.client.navigation.NavigationController;
 import dev.worldliner.client.navigation.NavigationTarget;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
-import java.util.List;
-
-/**
- * Submits one continuous 3D beam to the world's translucent render pass.
- * Geometry is rebuilt from the live player position, so Elytra movement is tracked
- * without spawning or retaining particle entities.
- */
+/** Live navigation beam using Minecraft 1.21.11's native gizmo pipeline. */
 public final class NavigationBeamRenderer {
     private NavigationBeamRenderer() {}
 
-    public static void register() {
-        WorldRenderEvents.BEFORE_TRANSLUCENT.register(NavigationBeamRenderer::render);
-    }
-
-    private static void render(WorldRenderContext context) {
+    public static void tick(MinecraftClient client) {
         NavigationTarget target = NavigationController.getTarget();
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (target == null || client.player == null || client.world == null || context.consumers() == null
+        if (target == null || client.player == null || client.world == null
                 || !NavigationController.isSameDimension(client.world.getRegistryKey(), target.dimension())) {
             return;
         }
 
         Vec3d start = client.player.getPos().add(0.0, client.player.getHeight() * 0.5, 0.0);
         Vec3d end = new Vec3d(target.x() + 0.5, target.y() + 0.5, target.z() + 0.5);
-        Vec3d camera = client.gameRenderer.getCamera().getPos();
-        float pulse = (float) ((Math.sin(System.nanoTime() / 450_000_000.0) + 1.0) * 0.5);
+        float pulse = (float) ((Math.sin(client.world.getTime() * 0.24) + 1.0) * 0.5);
+        int rgb = target.color() & 0x00FFFFFF;
+        int glow = argb(0.42f, rgb);
+        int core = argb(0.98f, brighten(rgb, 0.24f));
 
-        List<BeamGeometry.Vertex> vertices = BeamGeometry.create(start, end, target.color(), pulse);
-        if (vertices.isEmpty()) return;
-
-        VertexConsumer consumer = context.consumers().getBuffer(RenderLayer.getDebugQuads());
-        var matrix = context.matrices().peek().getPositionMatrix();
-        for (BeamGeometry.Vertex vertex : vertices) {
-            Vec3d relative = vertex.position().subtract(camera);
-            consumer.vertex(matrix, (float) relative.x, (float) relative.y, (float) relative.z)
-                    .color(vertex.red(), vertex.green(), vertex.blue(), vertex.alpha());
+        try (var ignored = client.newGizmoScope()) {
+            GizmoDrawing.line(start, end, glow, 7.0f + pulse * 1.2f)
+                    .ignoreOcclusion().withLifespan(2);
+            GizmoDrawing.line(start, end, core, 2.2f + pulse * 0.45f)
+                    .ignoreOcclusion().withLifespan(2);
+            GizmoDrawing.point(end, argb(1.0f, rgb), 8.0f + pulse * 2.0f)
+                    .ignoreOcclusion().withLifespan(2);
         }
-        renderDestinationMarker(consumer, matrix, camera, end, target.color());
     }
 
-    private static void renderDestinationMarker(VertexConsumer consumer,
-                                                org.joml.Matrix4f matrix,
-                                                Vec3d camera,
-                                                Vec3d center,
-                                                int rgb) {
-        double half = 0.32;
-        Vec3d[] p = {
-                center.add(-half, -half, -half), center.add(half, -half, -half),
-                center.add(half, half, -half), center.add(-half, half, -half),
-                center.add(-half, -half, half), center.add(half, -half, half),
-                center.add(half, half, half), center.add(-half, half, half)
-        };
-        int red = (rgb >> 16) & 0xFF;
-        int green = (rgb >> 8) & 0xFF;
-        int blue = rgb & 0xFF;
-        int[][] faces = {
-                {0, 1, 2, 3}, {5, 4, 7, 6}, {4, 0, 3, 7},
-                {1, 5, 6, 2}, {3, 2, 6, 7}, {4, 5, 1, 0}
-        };
-        for (int[] face : faces) {
-            for (int index : face) {
-                Vec3d relative = p[index].subtract(camera);
-                consumer.vertex(matrix, (float) relative.x, (float) relative.y, (float) relative.z)
-                        .color(red / 255.0f, green / 255.0f, blue / 255.0f, 0.78f);
-            }
-        }
+    private static int argb(float alpha, int rgb) {
+        int a = Math.max(0, Math.min(255, Math.round(alpha * 255.0f)));
+        return (a << 24) | (rgb & 0x00FFFFFF);
+    }
+
+    private static int brighten(int rgb, float amount) {
+        int r = Math.min(255, ((rgb >> 16) & 0xFF) + Math.round(255.0f * amount));
+        int g = Math.min(255, ((rgb >> 8) & 0xFF) + Math.round(255.0f * amount));
+        int b = Math.min(255, (rgb & 0xFF) + Math.round(255.0f * amount));
+        return (r << 16) | (g << 8) | b;
     }
 }
