@@ -26,7 +26,8 @@ public final class NavigationBeamRenderer {
     private static void render(WorldRenderContext context) {
         NavigationTarget target = NavigationController.getTarget();
         MinecraftClient client = MinecraftClient.getInstance();
-        if (target == null || client.player == null || client.world == null || context.consumers() == null) {
+        if (target == null || client.player == null || client.world == null || context.consumers() == null
+                || !NavigationController.isSameDimension(client.world.getRegistryKey(), target.dimension())) {
             return;
         }
 
@@ -44,6 +45,35 @@ public final class NavigationBeamRenderer {
             Vec3d relative = vertex.position().subtract(camera);
             consumer.vertex(matrix, (float) relative.x, (float) relative.y, (float) relative.z)
                     .color(vertex.red(), vertex.green(), vertex.blue(), vertex.alpha());
+        }
+        renderDestinationMarker(consumer, matrix, camera, end, target.color());
+    }
+
+    private static void renderDestinationMarker(VertexConsumer consumer,
+                                                org.joml.Matrix4f matrix,
+                                                Vec3d camera,
+                                                Vec3d center,
+                                                int rgb) {
+        double half = 0.32;
+        Vec3d[] p = {
+                center.add(-half, -half, -half), center.add(half, -half, -half),
+                center.add(half, half, -half), center.add(-half, half, -half),
+                center.add(-half, -half, half), center.add(half, -half, half),
+                center.add(half, half, half), center.add(-half, half, half)
+        };
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
+        int[][] faces = {
+                {0, 1, 2, 3}, {5, 4, 7, 6}, {4, 0, 3, 7},
+                {1, 5, 6, 2}, {3, 2, 6, 7}, {4, 5, 1, 0}
+        };
+        for (int[] face : faces) {
+            for (int index : face) {
+                Vec3d relative = p[index].subtract(camera);
+                consumer.vertex(matrix, (float) relative.x, (float) relative.y, (float) relative.z)
+                        .color(red / 255.0f, green / 255.0f, blue / 255.0f, 0.78f);
+            }
         }
     }
 }
