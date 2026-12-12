@@ -13,9 +13,8 @@ import java.util.Comparator;
 import java.util.Locale;
 
 /**
- * While navigating to an End City, retargets to its Elytra item frame once
- * that part of the End Ship is loaded on the client. If no frame is found
- * after the player reaches the city area, reports the missing Elytra once.
+ * Re-scans the selected End City for a loaded Elytra frame periodically.
+ * Only entities in client-loaded chunks can be detected.
  */
 public final class EndShipElytraLocator {
     private static final double SEARCH_XZ = 160.0;
@@ -54,8 +53,9 @@ public final class EndShipElytraLocator {
             nearbyTicks = 0;
             missingReported = false;
         }
-        if (resolved != null) return resolved;
-        if (ticksUntilSearch-- > 0) return target;
+
+        // Do not stop scanning after the first discovery: refresh the result every half second.
+        if (ticksUntilSearch-- > 0) return resolved != null ? resolved : target;
         ticksUntilSearch = SEARCH_INTERVAL_TICKS;
 
         Box searchArea = new Box(
@@ -71,16 +71,20 @@ public final class EndShipElytraLocator {
 
         if (frame != null) {
             BlockPos pos = frame.getBlockPos();
-            resolved = new NavigationTarget("Elytra Item Frame", WorldDimension.END,
+            NavigationTarget next = new NavigationTarget("Elytra Item Frame", WorldDimension.END,
                     pos.getX(), pos.getY(), pos.getZ(), target.color());
-            if (client.player != null) {
-                client.player.sendMessage(net.minecraft.text.Text.literal(
-                        "§bWorld Liner §7» §aElytra frame located! Updating destination."), true);
+            if (!next.equals(resolved)) {
+                resolved = next;
+                if (client.player != null) {
+                    client.player.sendMessage(net.minecraft.text.Text.literal(
+                            "§bWorld Liner §7» §aElytra frame located! Destination refreshed."), true);
+                }
             }
+            nearbyTicks = 0;
             return resolved;
         }
 
-        if (client.player != null && !missingReported) {
+        if (client.player != null && !missingReported && resolved == null) {
             double dx = client.player.getX() - (target.x() + 0.5);
             double dy = client.player.getY() - (target.y() + 0.5);
             double dz = client.player.getZ() - (target.z() + 0.5);
@@ -96,6 +100,6 @@ public final class EndShipElytraLocator {
                 nearbyTicks = 0;
             }
         }
-        return target;
+        return resolved != null ? resolved : target;
     }
 }
