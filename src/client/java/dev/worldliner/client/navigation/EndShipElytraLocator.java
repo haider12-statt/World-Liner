@@ -2,9 +2,11 @@ package dev.worldliner.client.navigation;
 
 import fr.asashiin.worldfinder.api.world.WorldDimension;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.toast.SystemToast;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -18,8 +20,7 @@ import java.util.Set;
 
 /**
  * Searches for the Elytra frame only after the player reaches the selected End City.
- * Unloaded chunks are never treated as empty; a missing ship is reported only after
- * the nearby loaded area has remained stable for several scans.
+ * A city without a locally discovered frame is skipped, never treated as the end of Auto Explore.
  */
 public final class EndShipElytraLocator {
     private static final double SEARCH_XZ = 96.0;
@@ -36,6 +37,7 @@ public final class EndShipElytraLocator {
     private static Set<Long> previousLoadedChunks = Set.of();
     private static int stableScanCount;
     private static boolean missingReported;
+    private static boolean elytraNotified;
 
     private EndShipElytraLocator() {}
 
@@ -46,6 +48,7 @@ public final class EndShipElytraLocator {
         previousLoadedChunks = Set.of();
         stableScanCount = 0;
         missingReported = false;
+        elytraNotified = false;
     }
 
     public static boolean isMissingConfirmed() { return missingReported; }
@@ -69,14 +72,14 @@ public final class EndShipElytraLocator {
             previousLoadedChunks = Set.of();
             stableScanCount = 0;
             missingReported = false;
+            elytraNotified = false;
         }
 
         double cityDx = client.player.getX() - (target.x() + 0.5);
         double cityDz = client.player.getZ() - (target.z() + 0.5);
         double cityDistanceSquared = cityDx * cityDx + cityDz * cityDz;
 
-        // Do not scan distant cities while flying toward them. Start the local search
-        // only once the player is actually inside the city area.
+        // Do not scan distant cities while flying toward them.
         if (cityDistanceSquared > ARRIVAL_SCAN_RADIUS * ARRIVAL_SCAN_RADIUS) {
             return target;
         }
@@ -101,13 +104,17 @@ public final class EndShipElytraLocator {
             BlockPos pos = frame.getBlockPos();
             NavigationTarget next = new NavigationTarget("Elytra Item Frame", WorldDimension.END,
                     pos.getX(), pos.getY(), pos.getZ(), target.color());
-            if (!next.equals(resolved)) {
-                resolved = next;
-                if (client.player != null) {
-                    client.player.sendMessage(net.minecraft.text.Text.literal(
-                            "§bWorld Liner §7» §aElytra frame located! Destination refreshed."), true);
-                }
+            if (!next.equals(resolved)) resolved = next;
+
+            // Notify once per city when the actual Elytra item frame is discovered.
+            if (!elytraNotified) {
+                elytraNotified = true;
+                SystemToast.show(client.getToastManager(), SystemToast.Type.PERIODIC_NOTIFICATION,
+                        Text.literal("I Got Another Eyltra!!"),
+                        Text.literal("World Liner found an Elytra in this End City."));
+                client.player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
             }
+
             previousLoadedChunks = loadedChunks;
             stableScanCount = 0;
             missingReported = false;
@@ -118,21 +125,20 @@ public final class EndShipElytraLocator {
             resolved = null;
             previousLoadedChunks = Set.of();
             stableScanCount = 0;
-            missingReported = false;
         }
 
         boolean sameLoadedSet = !loadedChunks.isEmpty() && loadedChunks.equals(previousLoadedChunks);
         stableScanCount = sameLoadedSet ? stableScanCount + 1 : 0;
         previousLoadedChunks = loadedChunks;
 
+        // This only skips the current city. Auto Explore remains active and picks another.
         if (!missingReported
                 && loadedChunks.size() >= MIN_LOADED_CHUNKS
                 && stableScanCount >= REQUIRED_STABLE_SCANS
                 && cityDistanceSquared <= ARRIVAL_NOTICE_RADIUS * ARRIVAL_NOTICE_RADIUS) {
             missingReported = true;
-            client.player.playSound(SoundEvents.ENTITY_VINDICATOR_AMBIENT, 1.0F, 0.8F);
-            client.player.sendMessage(net.minecraft.text.Text.literal(
-                    "§bWorld Liner §7» §cNo Elytra frame found in this explored End City. Moving to the next candidate."), false);
+            client.player.sendMessage(Text.literal(
+                    "§bWorld Liner §7» §eNo Elytra frame detected here. Continuing the search…"), false);
         }
         return target;
     }
