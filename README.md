@@ -28,11 +28,15 @@ The beam is refreshed from the player's live position each client tick, uses a 1
 
 ## Build
 
-Builds are intentionally manual while the rendering implementation is under active development. Use JDK 21 and Gradle only when the source is ready for validation:
+Builds are intentionally manual while the rendering implementation is under active development. The WorldFinder 0.2.0 API is built from its official source at a pinned commit because the documented Maven URL currently returns 404.
 
-    gradle build
+Use JDK 21 and Gradle. From the World Liner repository root:
 
-The distributable JAR is created in build/libs/.
+    git clone https://github.com/Azashiin/WorldFinder.git worldfinder-source
+    gradle -p worldfinder-source :api:jar --no-daemon
+    gradle build --no-daemon -Pworldfinder_api_jar=worldfinder-source/api/build/libs/worldfinder-api-0.2.0.jar
+
+The distributable JAR is created in build/libs/. The GitHub Actions workflow performs these steps automatically and uploads the JAR as a workflow artifact.
 
 ## Installation
 
