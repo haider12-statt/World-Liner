@@ -36,6 +36,7 @@ public final class NavigationController {
     public static void tick(MinecraftClient client) {
         NavigationTarget target = TARGET.get();
         if (target == null || client.player == null || client.world == null) return;
+        NavigationHud.tick(client, target);
         if (!isSameDimension(client.world.getRegistryKey(), target.dimension())) return;
 
         double px = client.player.getX();
