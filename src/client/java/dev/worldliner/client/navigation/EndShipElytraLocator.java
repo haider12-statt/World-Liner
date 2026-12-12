@@ -1,0 +1,73 @@
+package dev.worldliner.client.navigation;
+
+import fr.asashiin.worldfinder.api.world.WorldDimension;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+
+import java.util.Comparator;
+import java.util.Locale;
+
+/**
+ * While navigating to an End City, retargets to its Elytra item frame once
+ * that part of the End Ship is loaded on the client.
+ */
+public final class EndShipElytraLocator {
+    private static final double SEARCH_XZ = 160.0;
+    private static final double SEARCH_Y = 96.0;
+    private static final int SEARCH_INTERVAL_TICKS = 10;
+
+    private static NavigationTarget source;
+    private static NavigationTarget resolved;
+    private static int ticksUntilSearch;
+
+    private EndShipElytraLocator() {}
+
+    public static void reset() {
+        source = null;
+        resolved = null;
+        ticksUntilSearch = 0;
+    }
+
+    public static NavigationTarget resolve(MinecraftClient client, NavigationTarget target) {
+        if (client.world == null || !client.world.getRegistryKey().equals(World.END)
+                || target.dimension() != WorldDimension.END
+                || !target.name().toLowerCase(Locale.ROOT).contains("city")) {
+            return target;
+        }
+
+        if (!target.equals(source)) {
+            source = target;
+            resolved = null;
+            ticksUntilSearch = 0;
+        }
+        if (resolved != null) return resolved;
+        if (ticksUntilSearch-- > 0) return target;
+        ticksUntilSearch = SEARCH_INTERVAL_TICKS;
+
+        Box searchArea = new Box(
+                target.x() - SEARCH_XZ, target.y() - SEARCH_Y, target.z() - SEARCH_XZ,
+                target.x() + SEARCH_XZ, target.y() + SEARCH_Y, target.z() + SEARCH_XZ
+        );
+        ItemFrameEntity frame = client.world.getEntitiesByClass(ItemFrameEntity.class, searchArea,
+                        entity -> entity.getHeldItemStack().isOf(Items.ELYTRA))
+                .stream()
+                .min(Comparator.comparingDouble(entity ->
+                        entity.squaredDistanceTo(target.x() + 0.5, target.y() + 0.5, target.z() + 0.5)))
+                .orElse(null);
+
+        if (frame == null) return target;
+
+        BlockPos pos = frame.getBlockPos();
+        resolved = new NavigationTarget("Elytra Item Frame", WorldDimension.END,
+                pos.getX(), pos.getY(), pos.getZ(), target.color());
+        if (client.player != null) {
+            client.player.sendMessage(net.minecraft.text.Text.literal(
+                    "§bWorld Liner §7» §aElytra frame located! Updating destination."), true);
+        }
+        return resolved;
+    }
+}
