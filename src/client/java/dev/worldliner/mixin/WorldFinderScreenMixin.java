@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bridges WorldFinder's internal completed structure-scan snapshots to Auto Explore.
- * Reflection keeps WorldFinder's implementation classes out of World Liner's compile classpath.
+ * Bridges WorldFinder's completed structure-scan snapshots to Auto Explore.
+ * Auto Explore intentionally collects only WorldFinder's End City WITH SHIP marker type.
  */
 @Mixin(targets = "fr.asashiin.worldfinder.client.WorldFinderScreen", remap = false)
 public abstract class WorldFinderScreenMixin {
@@ -39,11 +39,15 @@ public abstract class WorldFinderScreenMixin {
 
             List<NavigationTarget> discovered = new ArrayList<>();
             for (Object marker : markers) {
-                String structureId = String.valueOf(invoke(marker, "structureId"));
-                String label = String.valueOf(invoke(marker, "label"));
-                if (!structureId.contains("end_city")
-                        && !label.toLowerCase(java.util.Locale.ROOT).contains("end city")) continue;
+                String structureId = String.valueOf(invoke(marker, "structureId"))
+                        .toLowerCase(java.util.Locale.ROOT);
 
+                // WorldFinder exposes separate End City, End City with Ship, and
+                // End City without Ship targets. Only collect the with-ship target.
+                if (!structureId.endsWith("end_city_ship")
+                        && !structureId.contains(":end_city_ship")) continue;
+
+                String label = String.valueOf(invoke(marker, "label"));
                 Object position = invoke(marker, "position");
                 int x = ((Number) invoke(position, "blockX")).intValue();
                 int z = ((Number) invoke(position, "blockZ")).intValue();
@@ -52,7 +56,7 @@ public abstract class WorldFinderScreenMixin {
                         ? number.intValue() : Integer.MIN_VALUE;
 
                 String name = label == null || label.isBlank() || "null".equals(label)
-                        ? "End City" : label;
+                        ? "End City with Ship" : label;
                 discovered.add(new NavigationTarget(name, WorldDimension.END,
                         x, y, z, END_CITY_COLOR));
             }
