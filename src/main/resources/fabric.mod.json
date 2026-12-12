@@ -4,16 +4,27 @@
   "version": "${version}",
   "name": "World Liner",
   "description": "A live navigation guide for WorldFinder structure destinations.",
-  "authors": ["haider12-statt"],
-  "contact": {"sources": "https://github.com/haider12-statt/World-Liner"},
+  "authors": [
+    "haider12-statt"
+  ],
+  "contact": {
+    "sources": "https://github.com/haider12-statt/World-Liner"
+  },
   "license": "MIT",
   "environment": "client",
-  "entrypoints": {"client": ["dev.worldliner.client.WorldLinerClient"]},
+  "entrypoints": {
+    "client": [
+      "dev.worldliner.client.WorldLinerClient"
+    ]
+  },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "=${minecraft_version}",
     "java": ">=21",
     "fabric-api": "*",
     "worldfinder": ">=0.2.0 <0.3.0"
-  }
+  },
+  "mixins": [
+    "world_liner.mixins.json"
+  ]
 }
