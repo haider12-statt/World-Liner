@@ -4,6 +4,7 @@ import fr.asashiin.worldfinder.api.world.WorldDimension;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import net.minecraft.world.World;
 
 import java.io.IOException;
 import java.io.Reader;
