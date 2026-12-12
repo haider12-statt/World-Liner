@@ -1,6 +1,7 @@
 package dev.worldliner.client;
 
 import dev.worldliner.client.navigation.NavigationController;
+import dev.worldliner.client.command.WorldLinerCommands;
 import dev.worldliner.client.navigation.WorldLinerWaypointProvider;
 import dev.worldliner.client.render.NavigationBeamRenderer;
 import fr.asashiin.worldfinder.api.WorldFinderApi;
@@ -27,6 +28,7 @@ public final class WorldLinerClient implements ClientModInitializer {
             throw new IllegalStateException("World Liner requires WorldFinder API generation 2 or newer.");
         }
         waypointRegistration = WorldFinderWaypoints.registerOwned(new WorldLinerWaypointProvider());
+        WorldLinerCommands.register();
         cancelNavigationKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.world_liner.cancel_navigation",
                 InputUtil.Type.KEYSYM,
